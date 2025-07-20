@@ -13,11 +13,11 @@ add_library(${NAME} STATIC)
 
 include_directories(../vu/include)
 add_subdirectory(../vu ${CMAKE_CURRENT_BINARY_DIR}/vu)
-add_subdirectory(source)
+add_subdirectory(src)
 
 target_link_libraries(${NAME} vu)
 
-add_executable(${PROJECT_NAME} source/main.cpp)
+add_executable(${PROJECT_NAME} src/main.cpp)
 target_link_libraries(${PROJECT_NAME} ${NAME})
 
 find_package(GTest REQUIRED)
