@@ -1,6 +1,9 @@
 BasedOnStyle: LLVM
 IndentWidth: 4
-ColumnLimit: 100
+ColumnLimit: 80
+UseTab: ForIndentation
+BinPackParameters: false
+TabWidth: 4
 AllowShortFunctionsOnASingleLine: None
 DerivePointerAlignment: false
 PointerAlignment: Left
