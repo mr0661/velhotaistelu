@@ -13,7 +13,7 @@ VU_MAKE_ENUM(ActionType, PASS, MOVE, ATTACK);
 VU_MAKE_ENUM(Terrain, DEFAULT = 0, FOREST, HILL, MOUNTAIN, SIZE);
 VU_MAKE_ENUM(BoardStatus, FINISHED = 0, ONGOING, ERROR);
 
-class Unit;
+class Piece;
 
 struct Pass {};
 struct Move {
@@ -21,7 +21,7 @@ struct Move {
 	int terrainPenalty[int(Terrain::SIZE)] = {};
 };
 
-using AttackCallback = std::function<int(Unit*)>;
+using AttackCallback = std::function<int(Piece*)>;
 struct Attack {
 	AttackCallback callback;
 	int range = 1;
@@ -33,16 +33,16 @@ using ActionTypeVariant = std::variant<Pass, Move, Attack>;
 struct Action {
 	int initiative;
 	int delay;
-	Unit* unit;
+	Piece* unit;
 	ActionTypeVariant details;
 };
 
-class Unit {
+class Piece {
 public:
-	virtual ~Unit() = default;
+	virtual ~Piece() = default;
 
 	/** Copy unit */
-	virtual ptr<Unit> copy() const = 0;
+	virtual ptr<Piece> copy() const = 0;
 
 	/** List actions unit has */
 	virtual vu::Vector<Action*> actions() = 0;
@@ -55,14 +55,14 @@ class Board {
 public:
 	using Coordinate = vu::Vec2<int>;
 	using Size = vu::Vec2<int>;
-	using Square = std::pair<Terrain, vu::Vector<Unit*>>;
+	using Square = std::pair<Terrain, vu::Vector<Piece*>>;
 	using Grid = vu::Grid<Square>;
 
 	virtual ~Board() = default;
 
 	/** Add new unit to board, typically during the setup */
 	virtual void
-	addUnit(ptr<Unit> newUnit, Coordinate setupLocation, int team) = 0;
+	addPiece(ptr<Piece> newPiece, Coordinate setupLocation, int team) = 0;
 
 	/** Process single action, and return current status of the game */
 	virtual BoardStatus processTurn() = 0;

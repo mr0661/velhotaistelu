@@ -24,7 +24,7 @@ std::string gridToString(Board::Grid grid) {
 	for (int y = 0; y < grid.height(); ++y) {
 		for (int x = 0; x < grid.width(); ++x) {
 			char visual = '.';
-			for (const Unit* unit : grid.at(x, y).second) {
+			for (const Piece* unit : grid.at(x, y).second) {
 				if (!unit->alive()) {
 					visual = 'x';
 				}
@@ -40,25 +40,25 @@ std::string gridToString(Board::Grid grid) {
 	return ret;
 }
 #define defaultTerrainPenalty {0, 1, 2, INT_MAX}
-class TestUnit : public Unit {
+class TestPiece : public Piece {
 	vu::Vector<Action> actions_;
 	int hp;
 	int damage;
 	MovementStrategy ms;
 
 public:
-	TestUnit(int hp, int damage, MovementStrategy ms)
+	TestPiece(int hp, int damage, MovementStrategy ms)
 	    : hp(hp), damage(damage), ms(ms) {
 		actions_.emplace_back(1, 1000, this, Move{ms, defaultTerrainPenalty});
 		actions_.emplace_back(
-		    0, 1000, this, Attack{.callback = [this](Unit* target) {
-			    static_cast<TestUnit*>(target)->hp -= this->damage;
+		    0, 1000, this, Attack{.callback = [this](Piece* target) {
+			    static_cast<TestPiece*>(target)->hp -= this->damage;
 			    return 0;
 		    }});
 	}
 
-	ptr<Unit> copy() const override {
-		return ptr<Unit>(new TestUnit(hp, damage, ms));
+	ptr<Piece> copy() const override {
+		return ptr<Piece>(new TestPiece(hp, damage, ms));
 	}
 	vu::Vector<Action*> actions() override {
 		vu::Vector<Action*> actionsPtr;
@@ -73,8 +73,8 @@ public:
 	}
 };
 
-const auto BrittleForwardUnit = TestUnit(1, 1, MovementStrategy::FORWARD);
-const auto ForwardUnit = TestUnit(2, 1, MovementStrategy::FORWARD);
+const auto BrittleForwardPiece = TestPiece(1, 1, MovementStrategy::FORWARD);
+const auto ForwardPiece = TestPiece(2, 1, MovementStrategy::FORWARD);
 } // namespace
 
 TEST(boardTest, shouldInitBoardAndFight) {
@@ -86,8 +86,8 @@ TEST(boardTest, shouldInitBoardAndFight) {
 	Board::Coordinate team2Direction = {-1, 0};
 	auto board = make_board(boardSize, startingAreaSize, team1Start, team2Start,
 	                        team1Direction, team2Direction);
-	board->addUnit(BrittleForwardUnit.copy(), {0, 0}, 0);
-	board->addUnit(BrittleForwardUnit.copy(), {0, 0}, 1);
+	board->addPiece(BrittleForwardPiece.copy(), {0, 0}, 0);
+	board->addPiece(BrittleForwardPiece.copy(), {0, 0}, 1);
 
 	ASSERT_EQ(BoardStatus::ONGOING, board->status());
 	board->processTurn(); // attack (misses)
@@ -107,8 +107,8 @@ TEST(boardTest, shouldInitBoardAndFightBigLine) {
 	auto board = make_board(boardSize, {}, team1Start, team2Start,
 	                        team1Direction, team2Direction);
 	for (int i = 0; i < 6; ++i) {
-		board->addUnit(ForwardUnit.copy(), {i, 0}, 0);
-		board->addUnit(BrittleForwardUnit.copy(), {i, 0}, 1);
+		board->addPiece(ForwardPiece.copy(), {i, 0}, 0);
+		board->addPiece(BrittleForwardPiece.copy(), {i, 0}, 1);
 	}
 	ASSERT_EQ(BoardStatus::ONGOING, board->status());
 	for (int i = 0; i < 10; ++i) {

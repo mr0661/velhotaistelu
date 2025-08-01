@@ -28,13 +28,13 @@ public:
 		}
 	}
 
-	void addUnit(ptr<Unit> newUnit,
+	void addPiece(ptr<Piece> newPiece,
 	             Board::Coordinate setupLocation,
 	             int team) override {
 		assert(setupLocation.x < setupArea_.x);
 		assert(setupLocation.y < setupArea_.y);
-		Unit* unit = newUnit.get();
-		units_.push_back(std::move(newUnit));
+		Piece* unit = newPiece.get();
+		units_.push_back(std::move(newPiece));
 		for (Action* action : unit->actions()) {
 			actions_.insert({uint64_t(action->initiative), action});
 		}
@@ -92,7 +92,7 @@ public:
 	}
 
 private:
-	int processMove(Unit* unit, const Move& move) {
+	int processMove(Piece* unit, const Move& move) {
 		// Choose where unit attempts to move
 		auto startCoordinate = unitCoordinates_.at(unit);
 		auto newCoordinate = startCoordinate;
@@ -112,13 +112,13 @@ private:
 
 		// Check if target is free to move to
 		if (!grid_.inBounds(newCoordinate)) {
-			LOG_TRACE << "Unit tried to move out of bounds: " << startCoordinate
+			LOG_TRACE << "Piece tried to move out of bounds: " << startCoordinate
 			          << " -> " << newCoordinate;
 			return 0; // Nothing to do, trying to move out of bounds
 		}
-		for (const Unit* unit : grid_.at(newCoordinate).second) {
+		for (const Piece* unit : grid_.at(newCoordinate).second) {
 			if (unit->alive()) {
-				LOG_TRACE << "Unit tried to move to occupied location: "
+				LOG_TRACE << "Piece tried to move to occupied location: "
 				          << startCoordinate << " -> " << newCoordinate;
 				return 0; // Nothing to do, movement target is occupied by alive
 				          // unit
@@ -132,13 +132,13 @@ private:
 		return move.terrainPenalty[int(grid_.at(newCoordinate).first)];
 	}
 
-	int processAttack(Unit* unit, const Attack& attack) {
+	int processAttack(Piece* unit, const Attack& attack) {
 		auto attackerCoordinate = unitCoordinates_.at(unit);
 		auto attackerTeam = unitTeam_.at(unit);
 
 		// Collect potential targets
 		struct t {
-			Unit* unit;
+			Piece* unit;
 			int distance;
 		};
 		vu::Vector<t> potentialTargets = {};
@@ -146,7 +146,7 @@ private:
 			if (pair.second == attackerTeam) {
 				continue;
 			}
-			Unit* unit = pair.first;
+			Piece* unit = pair.first;
 
 			auto d = glm::abs(unitCoordinates_.at(unit) - attackerCoordinate);
 			int distance = d.x + d.y;
@@ -164,7 +164,7 @@ private:
 		// TODO: Randomize order of targets so that order comes from random
 		// engine if multiple valid targets
 
-		Unit* target = nullptr;
+		Piece* target = nullptr;
 		switch (attack.target) {
 		case (Target::RANDOM): {
 			target = potentialTargets.at(0).unit;
@@ -201,10 +201,10 @@ private:
 	Size setupArea_;
 	Coordinate teamSetup_[2];
 	Coordinate teamDirection_[2];
-	vu::Vector<ptr<Unit>> units_;
+	vu::Vector<ptr<Piece>> units_;
 	std::multimap<uint64_t, Action*> actions_;
-	std::map<Unit*, Coordinate> unitCoordinates_;
-	std::map<Unit*, int> unitTeam_;
+	std::map<Piece*, Coordinate> unitCoordinates_;
+	std::map<Piece*, int> unitTeam_;
 };
 } // namespace
 
