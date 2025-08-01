@@ -41,9 +41,13 @@ class Unit {
 public:
 	virtual ~Unit() = default;
 
+	/** Copy unit */
 	virtual ptr<Unit> copy() const = 0;
+
+	/** List actions unit has */
 	virtual vu::Vector<Action*> actions() = 0;
 
+	/** Show if unit is alive or dead (dead cannot take actions) */
 	virtual bool alive() const = 0;
 };
 
@@ -56,15 +60,21 @@ public:
 
 	virtual ~Board() = default;
 
+	/** Add new unit to board, typically during the setup */
 	virtual void
 	addUnit(ptr<Unit> newUnit, Coordinate setupLocation, int team) = 0;
 
+	/** Process single action, and return current status of the game after the action */
 	virtual BoardStatus processTurn() = 0;
+
+	/** Current status of the game */
 	virtual BoardStatus status() = 0;
 
+	/** Game grid */
 	virtual const Grid& grid() const = 0;
 };
 
+/** Make standard board */
 ptr<Board> make_board(Board::Size size,
                       Board::Size setupArea,
                       Board::Coordinate team1Setup,
