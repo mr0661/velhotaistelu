@@ -50,11 +50,11 @@ public:
 	TestUnit(int hp, int damage, MovementStrategy ms)
 	    : hp(hp), damage(damage), ms(ms) {
 		actions_.emplace_back(1, 1000, this, Move{ms, defaultTerrainPenalty});
-		actions_.emplace_back(0, 1000, this,
-		                      Attack{.callback = [this](Unit* target) {
-			                      static_cast<TestUnit*>(target)->hp -= this->damage;
-			                      return 0;
-		                      }});
+		actions_.emplace_back(
+		    0, 1000, this, Attack{.callback = [this](Unit* target) {
+			    static_cast<TestUnit*>(target)->hp -= this->damage;
+			    return 0;
+		    }});
 	}
 
 	ptr<Unit> copy() const override {

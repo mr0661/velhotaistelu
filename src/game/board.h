@@ -1,11 +1,11 @@
 #pragma once
 #include "../datatypes/ptr.h"
-#include "vu/datatypes/Vec.h"
-#include "vu/datatypes/Vector.h"
 
 #include <variant>
 #include <vu/datatypes/EnumStringMapping.h>
 #include <vu/datatypes/Grid.h>
+#include <vu/datatypes/Vec.h>
+#include <vu/datatypes/Vector.h>
 
 VU_MAKE_ENUM(MovementStrategy, STAY, FORWARD, RANDOM, SEARCH, KEEP_DISTANCE);
 VU_MAKE_ENUM(Target, RANDOM, CLOSEST, FARTHEST);
@@ -64,7 +64,7 @@ public:
 	virtual void
 	addUnit(ptr<Unit> newUnit, Coordinate setupLocation, int team) = 0;
 
-	/** Process single action, and return current status of the game after the action */
+	/** Process single action, and return current status of the game */
 	virtual BoardStatus processTurn() = 0;
 
 	/** Current status of the game */
