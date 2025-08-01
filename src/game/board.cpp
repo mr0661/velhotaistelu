@@ -41,7 +41,8 @@ public:
 		unitTeam_[unit] = team;
 		Coordinate dirY = teamDirection_[team];
 		Coordinate dirX = {dirY.y, -dirY.x};
-		auto location = setupLocation.x * dirX + setupLocation.y * dirY + teamSetup_[team];
+		auto location =
+		    setupLocation.x * dirX + setupLocation.y * dirY + teamSetup_[team];
 		grid_.at(location).second.emplace_back(unit);
 		unitCoordinates_[unit] = location;
 	}
@@ -192,8 +193,7 @@ private:
 		}
 
 		// Attack unit
-		target->dealDamage(attack.damage);
-		return 0;
+		return attack.callback(target);
 	}
 
 	Grid grid_;

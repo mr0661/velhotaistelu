@@ -21,11 +21,11 @@ struct Move {
 	int terrainPenalty[int(Terrain::SIZE)] = {};
 };
 
+using AttackCallback = std::function<int(Unit*)>;
 struct Attack {
-	int damage = 0;
+	AttackCallback callback;
 	int range = 1;
 	Target target = Target::RANDOM;
-	bool isSpecial = false;
 };
 
 using ActionTypeVariant = std::variant<Pass, Move, Attack>;
@@ -43,8 +43,6 @@ public:
 
 	virtual ptr<Unit> copy() const = 0;
 	virtual vu::Vector<Action*> actions() = 0;
-
-	virtual void dealDamage(int damage) = 0;
 
 	virtual bool alive() const = 0;
 };
