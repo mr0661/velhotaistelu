@@ -115,7 +115,7 @@ TEST(boardTest, shouldInitBoardAndFightBigLine) {
 		for (int j = 0; j < 16; ++j) {
 			board->processTurn();
 		}
-		LOG_INFO << '\n' << gridToString(board->grid());
+		LOG_TRACE << '\n' << gridToString(board->grid());
 	}
 	EXPECT_NE(BoardStatus::ONGOING, board->status()) << "Game didn't stop";
 }
