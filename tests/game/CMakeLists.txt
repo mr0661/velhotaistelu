@@ -1,1 +1,4 @@
-target_sources(${TESTS_NAME} PRIVATE board.cpp unit.cpp)
+target_sources(
+  ${TESTS_NAME}
+  PRIVATE board.cpp
+          unit.cpp)

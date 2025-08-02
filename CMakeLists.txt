@@ -2,7 +2,8 @@ cmake_minimum_required(VERSION 3.19)
 set(PROJECT_NAME velhotaistelu)
 project(${PROJECT_NAME})
 set(CMAKE_CXX_STANDARD 20)
-if(EXISTS "${CMAKE_BINARY_DIR}/conan_toolchain.cmake")
+if(EXISTS
+   "${CMAKE_BINARY_DIR}/conan_toolchain.cmake")
   message("Found '${CMAKE_BINARY_DIR}/conan_toolchain.cmake'")
 else()
   message(
@@ -12,19 +13,32 @@ else()
 endif()
 set(NAME ${PROJECT_NAME}_static)
 
-add_library(${NAME} STATIC)
+add_library(
+  ${NAME}
+  STATIC)
 
 include_directories(../vu/include)
-add_subdirectory(../vu ${CMAKE_CURRENT_BINARY_DIR}/vu)
+add_subdirectory(
+  ../vu
+  ${CMAKE_CURRENT_BINARY_DIR}/vu)
 add_subdirectory(src)
 
-target_link_libraries(${NAME} vu)
+target_link_libraries(
+  ${NAME}
+  vu)
 
 add_executable(${PROJECT_NAME} src/main.cpp)
-target_link_libraries(${PROJECT_NAME} ${NAME})
+target_link_libraries(
+  ${PROJECT_NAME}
+  ${NAME})
 
-find_package(GTest REQUIRED)
+find_package(
+  GTest
+  REQUIRED)
 set(TESTS_NAME velho_tests)
 add_executable(${TESTS_NAME})
 add_subdirectory(tests)
-target_link_libraries(${TESTS_NAME} ${NAME} GTest::gtest_main)
+target_link_libraries(
+  ${TESTS_NAME}
+  ${NAME}
+  GTest::gtest_main)
