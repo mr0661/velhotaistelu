@@ -1,4 +1,2 @@
-target_sources(${TESTS_NAME} PRIVATE
-        tests.cpp
-        )
+target_sources(${TESTS_NAME} PRIVATE tests.cpp)
 add_subdirectory(game)

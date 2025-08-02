@@ -11,7 +11,9 @@ run: ${build_dir}/build
 	@${build_dir}/velhotaistelu
 test: ${build_dir}/build
 	@${build_dir}/velho_tests
-
+format:
+	@find src/ tests/ -name "*.cpp" -or -name "*.h" | xargs clang-format -i
+	@find -name "CMakeLists.txt" | xargs cmake-format -i
 
 CONAN_CMD = conan install . --output-folder ${build_dir} -s build_type=${build_type}
 CMAKE_CMD = cmake -S . -B ${build_dir}/ -DCMAKE_BUILD_TYPE=${build_type} -DCMAKE_EXPORT_COMPILE_COMMANDS=1 -DCMAKE_TOOLCHAIN_FILE=${build_dir}/conan_toolchain.cmake

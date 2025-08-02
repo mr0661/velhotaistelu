@@ -51,7 +51,8 @@ public:
 	    : hp(hp), damage(damage), ms(ms) {
 		actions_.emplace_back(1, 1000, this, Move{ms, defaultTerrainPenalty});
 		actions_.emplace_back(
-		    0, 1000, this, Attack{.callback = [this](Piece* target) {
+		    0, 1000, this,
+		    Attack{.callback = [this](Piece* target, AttackDistance) {
 			    static_cast<TestPiece*>(target)->hp -= this->damage;
 			    return 0;
 		    }});

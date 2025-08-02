@@ -1,3 +1,1 @@
-target_sources(${TESTS_NAME} PRIVATE
-        board.cpp
-        )
+target_sources(${TESTS_NAME} PRIVATE board.cpp unit.cpp)

@@ -21,7 +21,8 @@ struct Move {
 	int terrainPenalty[int(Terrain::SIZE)] = {};
 };
 
-using AttackCallback = std::function<int(Piece*)>;
+using AttackDistance = int;
+using AttackCallback = std::function<int(Piece*, AttackDistance)>;
 struct Attack {
 	AttackCallback callback;
 	int range = 1;

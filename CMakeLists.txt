@@ -2,11 +2,14 @@ cmake_minimum_required(VERSION 3.19)
 set(PROJECT_NAME velhotaistelu)
 project(${PROJECT_NAME})
 set(CMAKE_CXX_STANDARD 20)
-if (EXISTS "${CMAKE_BINARY_DIR}/conan_toolchain.cmake")
-    MESSAGE("Found '${CMAKE_BINARY_DIR}/conan_toolchain.cmake'")
-else ()
-    MESSAGE(FATAL_ERROR "conan_toolchain not found you should run:\n conan install ${CMAKE_SOURCE_DIR} --output-folder ${CMAKE_BINARY_DIR} -s build_type=${CMAKE_BUILD_TYPE}")
-endif ()
+if(EXISTS "${CMAKE_BINARY_DIR}/conan_toolchain.cmake")
+  message("Found '${CMAKE_BINARY_DIR}/conan_toolchain.cmake'")
+else()
+  message(
+    FATAL_ERROR
+      "conan_toolchain not found you should run:\n conan install ${CMAKE_SOURCE_DIR} --output-folder ${CMAKE_BINARY_DIR} -s build_type=${CMAKE_BUILD_TYPE}"
+  )
+endif()
 set(NAME ${PROJECT_NAME}_static)
 
 add_library(${NAME} STATIC)

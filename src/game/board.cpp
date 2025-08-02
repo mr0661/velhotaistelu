@@ -29,8 +29,8 @@ public:
 	}
 
 	void addPiece(ptr<Piece> newPiece,
-	             Board::Coordinate setupLocation,
-	             int team) override {
+	              Board::Coordinate setupLocation,
+	              int team) override {
 		assert(setupLocation.x < setupArea_.x);
 		assert(setupLocation.y < setupArea_.y);
 		Piece* unit = newPiece.get();
@@ -112,8 +112,8 @@ private:
 
 		// Check if target is free to move to
 		if (!grid_.inBounds(newCoordinate)) {
-			LOG_TRACE << "Piece tried to move out of bounds: " << startCoordinate
-			          << " -> " << newCoordinate;
+			LOG_TRACE << "Piece tried to move out of bounds: "
+			          << startCoordinate << " -> " << newCoordinate;
 			return 0; // Nothing to do, trying to move out of bounds
 		}
 		for (const Piece* unit : grid_.at(newCoordinate).second) {
@@ -164,18 +164,17 @@ private:
 		// TODO: Randomize order of targets so that order comes from random
 		// engine if multiple valid targets
 
-		Piece* target = nullptr;
+		t* target = nullptr;
 		switch (attack.target) {
 		case (Target::RANDOM): {
-			target = potentialTargets.at(0).unit;
+			target = &potentialTargets.at(0);
 		}
 		case (Target::CLOSEST): {
 			target = std::min_element(potentialTargets.begin(),
 			                          potentialTargets.end(),
 			                          [](const t& val1, const t& val2) {
 				                          return val1.distance < val2.distance;
-			                          })
-			             ->unit;
+			                          });
 			break;
 		}
 		case (Target::FARTHEST): {
@@ -183,8 +182,7 @@ private:
 			                          potentialTargets.end(),
 			                          [](const t& val1, const t& val2) {
 				                          return val1.distance < val2.distance;
-			                          })
-			             ->unit;
+			                          });
 			break;
 		}
 		default:
@@ -193,7 +191,7 @@ private:
 		}
 
 		// Attack unit
-		return attack.callback(target);
+		return attack.callback(target->unit, target->distance);
 	}
 
 	Grid grid_;
