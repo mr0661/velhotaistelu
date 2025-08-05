@@ -3,13 +3,30 @@
 #include "vu/log/Logger.h"
 
 #include <algorithm>
+#include <cmath>
 #include <glm/geometric.hpp>
 #include <glm/gtx/norm.hpp>
+#include <limits>
 #include <map>
 #include <stdexcept>
 #include <vu/datatypes/Vector.h>
+#include <vu/game/Algorithm.h>
 
 namespace {
+constexpr int getTerrainPenalty(TerrainDifficulty difficulty) {
+	switch (difficulty) {
+	case TerrainDifficulty::DEFAULT: {
+		return 0;
+	}
+	case TerrainDifficulty::DIFFICULT: {
+		return 1;
+	}
+	default: {
+		return 100;
+	}
+	}
+}
+
 class BoardImpl : public Board {
 public:
 	BoardImpl(Size size,
@@ -58,8 +75,10 @@ public:
 			case ActionType::PASS:
 				break;
 			case ActionType::MOVE:
-				nextTime += processMove(currentAction->unit,
-				                        std::get<Move>(currentAction->details));
+				nextTime +=
+				    processMove(currentAction->unit,
+				                std::get<Move>(currentAction->details)) *
+				    currentAction->delay;
 				break;
 			case ActionType::ATTACK:
 				nextTime +=
@@ -91,6 +110,18 @@ public:
 		return grid_;
 	}
 
+	void setTerrain(const std::string& terrainMap,
+	                const std::map<char, Terrain>& terrainKeys) override {
+		int charIdx = 0;
+		assert(terrainMap.length() == grid_.size().x * grid_.size().y);
+		for (int y = 0; y < grid_.size().y; ++y) {
+			for (int x = 0; x < grid_.size().x; ++x) {
+				grid_.at(x, y).first = terrainKeys.at(terrainMap[charIdx]);
+				charIdx++;
+			}
+		}
+	}
+
 private:
 	int processMove(Piece* unit, const Move& move) {
 		// Choose where unit attempts to move
@@ -103,12 +134,92 @@ private:
 			break;
 		}
 		case (MovementStrategy::STAY): {
+			return 0;
+			break;
+		}
+		case (MovementStrategy::SEARCH): {
+			auto friendlyUnitOnWayPenalty = [&](Coordinate coord) {
+				for (const auto& piece : grid_.at(coord).second) {
+					if (unitTeam_[piece] == unitTeam_[unit] && piece->alive()) {
+						// Give some penalty so unit will start looking
+						// different route, but not some super long route
+						return 8.f;
+					}
+				}
+				return 0.f;
+			};
+			auto distance = [&](const Coordinate& start,
+			                    const Coordinate& end) {
+				if (start == end) {
+					return 0.f;
+				}
+				float dist = 0.f;
+				auto p = move.terrainPenalty[(int)grid_.at(end).first];
+				dist += static_cast<int>(getTerrainPenalty(p));
+				auto d = glm::abs(end - start);
+				dist += d.x + d.y;
+				dist += friendlyUnitOnWayPenalty(end);
+				return static_cast<float>(dist);
+			};
+			auto pathLength = [&](const vu::Vector<Coordinate>& path) {
+				float total = 0.f;
+				for (int i = 1; i < path.size(); ++i) {
+					total += 1.f;
+					total += getTerrainPenalty(
+					    move.terrainPenalty[int(grid_.at(path.at(i)).first)]);
+					total += friendlyUnitOnWayPenalty(path.at(i));
+				}
+				return total;
+			};
+			auto collectConnections = [this](vu::Vector<Coordinate>& conn,
+			                                 const Coordinate& curr) {
+				static const vu::Vector<Coordinate> shifts = {
+				    {0, 1}, {0, -1}, {1, 0}, {-1, 0}};
+				for (vu::Vec2i shift : shifts) {
+					auto testCoordinate = curr + shift;
+					if (!this->grid_.inBounds(testCoordinate)) {
+						continue;
+					}
+					conn.push_back(testCoordinate);
+				}
+			};
+			Coordinate start = startCoordinate;
+			Coordinate goal = start;
+			{
+				float dist = std::numeric_limits<float>::infinity();
+				for (int i = 0; i < unitCoordinates_.size(); ++i) {
+					if (!units_.at(i)->alive()) {
+						continue;
+					}
+					if (unitTeam_.at(unit) ==
+					    unitTeam_.at(units_.at(i).get())) {
+						continue;
+					}
+					Coordinate coord = unitCoordinates_.at(units_.at(i).get());
+					float d = distance(start, coord);
+					if (d < dist) {
+						dist = d;
+						goal = coord;
+					}
+				}
+			}
+			vu::Vector<Coordinate> path;
+			vu::algo::aStar<Coordinate>(path, start, goal, collectConnections,
+			                            distance, pathLength);
+			if (path.size() > 1) {
+				newCoordinate = path.at(1);
+			}
+			else {
+				LOG_TRACE << "No path found";
+			}
 			break;
 		}
 		default: {
 			throw std::runtime_error("Movement strategy not implemented");
 		}
 		}
+		TerrainDifficulty newTerrain =
+		    move.terrainPenalty[int(grid_.at(newCoordinate).first)];
 
 		// Check if target is free to move to
 		if (!grid_.inBounds(newCoordinate)) {
@@ -116,12 +227,16 @@ private:
 			          << startCoordinate << " -> " << newCoordinate;
 			return 0; // Nothing to do, trying to move out of bounds
 		}
+		if (newTerrain == TerrainDifficulty::IMPASSABLE) {
+			LOG_TRACE << "Piece tried to move into impassable terrain: "
+			          << startCoordinate << " -> " << newCoordinate;
+			return 0; // Nothing to do, trying to move where unit cannot
+		}
 		for (const Piece* unit : grid_.at(newCoordinate).second) {
 			if (unit->alive()) {
 				LOG_TRACE << "Piece tried to move to occupied location: "
 				          << startCoordinate << " -> " << newCoordinate;
-				return 0; // Nothing to do, movement target is occupied by alive
-				          // unit
+				return 0; // Nothing to do, trying to move over another unit
 			}
 		}
 
@@ -129,7 +244,11 @@ private:
 		unitCoordinates_[unit] = newCoordinate;
 		grid_.at(startCoordinate).second.removeElements(unit);
 		grid_.at(newCoordinate).second.push_back(unit);
-		return move.terrainPenalty[int(grid_.at(newCoordinate).first)];
+		int extraDelay = getTerrainPenalty(newTerrain);
+		if (extraDelay > 99) {
+			LOG_ERROR << "Unit moved to impassable terrain";
+		}
+		return extraDelay;
 	}
 
 	int processAttack(Piece* unit, const Attack& attack) {

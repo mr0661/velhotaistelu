@@ -3,16 +3,13 @@
 #include "board.h"
 
 #include <algorithm>
-#include <stdexcept>
 
 namespace {
-#define defaultTerrainPenalty {0, 1, 2, INT_MAX}
+#define defaultTerrainPenalty                                                  \
+	{TerrainDifficulty::DEFAULT, TerrainDifficulty::DIFFICULT,                 \
+	 TerrainDifficulty::DIFFICULT, TerrainDifficulty::IMPASSABLE}
 
-class Militia : public Unit {
-public:
-	Militia() : Unit() {
-	}
-};
+class Militia : public Unit {};
 class InfantryMelee : public Unit {};
 class InfantryArchers : public Unit {};
 class InfantryPikes : public Unit {};
@@ -56,18 +53,6 @@ vu::Vector<Action*> Unit::actions() {
 
 bool Unit::alive() const {
 	return hp > 0;
-}
-
-void Unit::addStandardMove() {
-	if (move_ != nullptr) {
-		throw std::runtime_error("standard move added twice");
-	}
-}
-
-void Unit::addStandardAttack() {
-	if (attack_ != nullptr) {
-		throw std::runtime_error("standard attack added twice");
-	}
 }
 
 void Unit::preAttackResponse(Unit* attacker,

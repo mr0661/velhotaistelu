@@ -11,16 +11,13 @@ public:
 
 protected:
 	Unit();
-	void addStandardMove();
-	void addStandardAttack();
-
-	void preAttackResponse(Unit* attacker,
-	                       const Attack& attack,
-	                       AttackDistance dist);
-	void attack(Unit* target, AttackDistance dist);
-	void postAttackResponse(Unit* attacker,
-	                        const Attack& attack,
-	                        AttackDistance dist);
+	virtual void preAttackResponse(Unit* attacker,
+	                               const Attack& attack,
+	                               AttackDistance dist);
+	virtual void attack(Unit* target, AttackDistance dist);
+	virtual void postAttackResponse(Unit* attacker,
+	                                const Attack& attack,
+	                                AttackDistance dist);
 
 	int& basicDamage();
 	int& basicPiercing();

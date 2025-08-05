@@ -1,6 +1,7 @@
 #pragma once
 #include "../datatypes/ptr.h"
 
+#include <map>
 #include <variant>
 #include <vu/datatypes/EnumStringMapping.h>
 #include <vu/datatypes/Grid.h>
@@ -11,6 +12,7 @@ VU_MAKE_ENUM(MovementStrategy, STAY, FORWARD, RANDOM, SEARCH, KEEP_DISTANCE);
 VU_MAKE_ENUM(Target, RANDOM, CLOSEST, FARTHEST);
 VU_MAKE_ENUM(ActionType, PASS, MOVE, ATTACK);
 VU_MAKE_ENUM(Terrain, DEFAULT = 0, FOREST, HILL, MOUNTAIN, SIZE);
+VU_MAKE_ENUM(TerrainDifficulty, DEFAULT = 0, DIFFICULT, IMPASSABLE, SIZE);
 VU_MAKE_ENUM(BoardStatus, FINISHED = 0, ONGOING, ERROR);
 
 class Piece;
@@ -18,7 +20,7 @@ class Piece;
 struct Pass {};
 struct Move {
 	MovementStrategy strategy = MovementStrategy::STAY;
-	int terrainPenalty[int(Terrain::SIZE)] = {};
+	TerrainDifficulty terrainPenalty[int(Terrain::SIZE)] = {};
 };
 
 using AttackDistance = int;
@@ -73,6 +75,9 @@ public:
 
 	/** Game grid */
 	virtual const Grid& grid() const = 0;
+
+	virtual void setTerrain(const std::string& terrainMap,
+	                        const std::map<char, Terrain>& terrainKeys) = 0;
 };
 
 /** Make standard board */
