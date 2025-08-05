@@ -4,13 +4,14 @@ build_dir=$(shell echo build-${build_type} | tr '[:upper:]' '[:lower:]')
 DIRS=src tests
 CMAKE_LISTS := $(shell find ${DIRS} -name "CMakeLists.txt")
 SOURCE_FILES := $(shell find ${DIRS} -name "*.cpp" -or -name '*.h' -or -name "*.hpp")
+filter=*
 
 init: ${build_dir}/init
 build: ${build_dir}/build
 run: ${build_dir}/build
 	@${build_dir}/velhotaistelu
 test: ${build_dir}/build
-	@${build_dir}/velho_tests
+	@${build_dir}/velho_tests --gtest_filter=$(filter)
 format:
 	@find src/ tests/ -name "*.cpp" -or -name "*.h" | xargs clang-format -i
 	@find -name "CMakeLists.txt" | xargs cmake-format -i
