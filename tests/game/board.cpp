@@ -235,3 +235,32 @@ TEST(boardTest, shouldShootOverObstacles) {
 	LOG_TRACE << '\n' << gridToString(board->grid());
 	EXPECT_NE(BoardStatus::ONGOING, board->status()) << "Game didn't stop";
 }
+
+TEST(boardTest, shouldRetreat) {
+	Board::Size boardSize = {3, 3};
+	Board::Coordinate team1Start = {1, 1};
+	Board::Coordinate team2Start = {2, 2};
+	Board::Coordinate team1Direction = {0, 1};
+	Board::Coordinate team2Direction = {0, -1};
+	auto board = make_board(boardSize, {}, team1Start, team2Start,
+	                        team1Direction, team2Direction);
+	board->setTerrain("..."
+	                  "..."
+	                  "...",
+	                  TERRAIN_KEYS);
+	board->addPiece(ArcherPiece.copy(), {0, 0}, 0);
+	board->addPiece(ImmobilePiece.copy(), {1, 0}, 1);
+	board->addPiece(ImmobilePiece.copy(), {0, 1}, 1);
+	board->addPiece(ImmobilePiece.copy(), {2, 1}, 1);
+	for (int i = 0; i < 14; ++i) {
+		board->processTurn();
+		LOG_TRACE << '\n' << gridToString(board->grid());
+	}
+	board->processTurn();
+	LOG_TRACE << '\n' << gridToString(board->grid());
+	EXPECT_EQ(1, board->grid().at({0,1}).second.size());
+	EXPECT_EQ(1, board->grid().at({2,1}).second.size());
+	EXPECT_EQ(1, board->grid().at({1,0}).second.size());
+	EXPECT_EQ(1, board->grid().at({1,2}).second.size());
+	EXPECT_NE(BoardStatus::ONGOING, board->status()) << "Game didn't stop";
+}

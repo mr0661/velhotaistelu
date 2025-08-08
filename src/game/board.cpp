@@ -332,6 +332,9 @@ private:
 			if (pair.second == attackerTeam) {
 				continue;
 			}
+			if (!pair.first->alive()) {
+				continue;
+			}
 			Piece* unit = pair.first;
 
 			auto d = glm::abs(unitCoordinates_.at(unit) - attackerCoordinate);
