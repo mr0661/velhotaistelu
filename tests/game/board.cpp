@@ -59,22 +59,31 @@ class TestPiece : public Piece {
 	vu::Vector<Action> actions_;
 	int hp;
 	int damage;
+	int range;
 	MovementStrategy ms;
+	Target target;
 
 public:
-	TestPiece(int hp, int damage, MovementStrategy ms)
-	    : hp(hp), damage(damage), ms(ms) {
+	TestPiece(int hp,
+	          int damage,
+	          MovementStrategy ms,
+	          int range = 1,
+	          Target target = Target::RANDOM)
+	    : hp(hp), damage(damage), range(range), ms(ms), target(target) {
 		actions_.emplace_back(1, 1000, this, Move{ms, defaultTerrainPenalty});
 		actions_.emplace_back(
 		    0, 1000, this,
-		    Attack{.callback = [this](Piece* target, AttackDistance) {
-			    static_cast<TestPiece*>(target)->hp -= this->damage;
-			    return 0;
-		    }});
+		    Attack{.callback =
+		               [this](Piece* target, AttackDistance) {
+			               static_cast<TestPiece*>(target)->hp -= this->damage;
+			               return 0;
+		               },
+		           .range = range,
+		           .target = target});
 	}
 
 	ptr<Piece> copy() const override {
-		return ptr<Piece>(new TestPiece(hp, damage, ms));
+		return ptr<Piece>(new TestPiece(hp, damage, ms, range, target));
 	}
 	vu::Vector<Action*> actions() override {
 		vu::Vector<Action*> actionsPtr;
@@ -93,6 +102,7 @@ const auto BrittleForwardPiece = TestPiece(1, 1, MovementStrategy::FORWARD);
 const auto ForwardPiece = TestPiece(2, 1, MovementStrategy::FORWARD);
 const auto ImmobilePiece = TestPiece(1, 0, MovementStrategy::STAY);
 const auto SearchAndDestroyPiece = TestPiece(10, 10, MovementStrategy::SEARCH);
+const auto ArcherPiece = TestPiece(10, 10, MovementStrategy::KEEP_DISTANCE, 2);
 } // namespace
 
 TEST(boardTest, shouldInitBoardAndFight) {
@@ -196,6 +206,29 @@ TEST(boardTest, shouldBypassUnit) {
 		for (int j = 0; j < 6; ++j) {
 			board->processTurn();
 		}
+		LOG_TRACE << '\n' << gridToString(board->grid());
+	}
+	board->processTurn();
+	LOG_TRACE << '\n' << gridToString(board->grid());
+	EXPECT_NE(BoardStatus::ONGOING, board->status()) << "Game didn't stop";
+}
+
+TEST(boardTest, shouldShootOverObstacles) {
+	Board::Size boardSize = {3, 3};
+	Board::Coordinate team1Start = {1, 0};
+	Board::Coordinate team2Start = {2, 2};
+	Board::Coordinate team1Direction = {0, 1};
+	Board::Coordinate team2Direction = {0, -1};
+	auto board = make_board(boardSize, {}, team1Start, team2Start,
+	                        team1Direction, team2Direction);
+	board->setTerrain("..."
+	                  "MMM"
+	                  "...",
+	                  TERRAIN_KEYS);
+	board->addPiece(ArcherPiece.copy(), {0, 0}, 0);
+	board->addPiece(ImmobilePiece.copy(), {0, 0}, 1);
+	for (int i = 0; i < 4; ++i) {
+		board->processTurn();
 		LOG_TRACE << '\n' << gridToString(board->grid());
 	}
 	board->processTurn();

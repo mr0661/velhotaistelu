@@ -123,11 +123,65 @@ public:
 	}
 
 private:
+	void collectConnections(vu::Vector<Coordinate>& conn,
+	                        const Coordinate& curr,
+	                        const Move& move,
+	                        bool checkUnits) const {
+		static const vu::Vector<Coordinate> shifts = {
+		    {0, 1}, {0, -1}, {1, 0}, {-1, 0}};
+		for (vu::Vec2i shift : shifts) {
+			auto testCoordinate = curr + shift;
+			if (!this->grid_.inBounds(testCoordinate)) {
+				continue;
+			}
+			if (move.terrainPenalty[(int)this->grid_.at(testCoordinate)
+			                            .first] ==
+			    TerrainDifficulty::IMPASSABLE) {
+				continue;
+			}
+			if (checkUnits && !grid_.at(testCoordinate).second.empty()) {
+				continue;
+			}
+			conn.push_back(testCoordinate);
+		}
+	}
+
+	float friendlyUnitOnWayPenalty(Coordinate coord, Piece* unit) const {
+		for (const auto& piece : grid_.at(coord).second) {
+			if (unitTeam_.at(piece) == unitTeam_.at(unit) && piece->alive()) {
+				// Give some penalty so unit will start looking
+				// different route, but not some super long route
+				return 8.f;
+			}
+		}
+		return 0.f;
+	};
+
+	float distance(const Coordinate& start,
+	               const Coordinate& end,
+	               const Move& move,
+	               Piece* unit) {
+		if (start == end) {
+			return 0.f;
+		}
+		float dist = 0.f;
+		auto p = move.terrainPenalty[(int)grid_.at(end).first];
+		dist += static_cast<int>(getTerrainPenalty(p));
+		auto d = glm::abs(end - start);
+		dist += d.x + d.y;
+		dist += friendlyUnitOnWayPenalty(end, unit);
+		return static_cast<float>(dist);
+	};
+
 	int processMove(Piece* unit, const Move& move) {
 		// Choose where unit attempts to move
 		auto startCoordinate = unitCoordinates_.at(unit);
 		auto newCoordinate = startCoordinate;
-		switch (move.strategy) {
+		auto strategy = move.strategy;
+		if (move.strategy == MovementStrategy::KEEP_DISTANCE) {
+		}
+
+		switch (strategy) {
 		case (MovementStrategy::FORWARD): {
 			LOG_TRACE << teamDirection_[unitTeam_[unit]];
 			newCoordinate += teamDirection_[unitTeam_[unit]];
@@ -137,52 +191,50 @@ private:
 			return 0;
 			break;
 		}
+		case (MovementStrategy::KEEP_DISTANCE): {
+			// Find longest range attack
+			int longestRange = 0;
+			for (Action* action : unit->actions()) {
+				if (action->details.index() == (int)ActionType::ATTACK) {
+					longestRange = std::max(
+					    longestRange,
+					    std::get<(int)ActionType::ATTACK>(action->details)
+					        .range);
+				}
+			};
+
+			// Find where enemy is farthest, but still valid target
+			vu::Vector<Coordinate> coords = {startCoordinate};
+			collectConnections(coords, startCoordinate, move, true);
+			vu::Vector<int> ranges;
+			Coordinate enemiesFarthestCoord = {};
+			int enemiesFarthestRange = 0;
+			for (int i = 0; i < coords.size(); ++i) {
+				auto targets = getPotentialTargets(
+				    coords.at(i), unitTeam_[unit], longestRange);
+				if (targets.empty()) {
+					continue;
+				}
+				int closestEnemyRange = std::numeric_limits<int>::max();
+				for (const target& t : targets) {
+					if (closestEnemyRange > t.distance) {
+						closestEnemyRange = t.distance;
+					}
+				}
+				if (enemiesFarthestRange < closestEnemyRange) {
+					enemiesFarthestRange = closestEnemyRange;
+					enemiesFarthestCoord = coords.at(i);
+				}
+			}
+			if (enemiesFarthestRange != 0) {
+				newCoordinate = enemiesFarthestCoord;
+				break;
+			}
+			strategy = MovementStrategy::SEARCH;
+			LOG_TRACE << "Keep distance changed to search";
+			[[fallthrough]];
+		}
 		case (MovementStrategy::SEARCH): {
-			auto friendlyUnitOnWayPenalty = [&](Coordinate coord) {
-				for (const auto& piece : grid_.at(coord).second) {
-					if (unitTeam_[piece] == unitTeam_[unit] && piece->alive()) {
-						// Give some penalty so unit will start looking
-						// different route, but not some super long route
-						return 8.f;
-					}
-				}
-				return 0.f;
-			};
-			auto distance = [&](const Coordinate& start,
-			                    const Coordinate& end) {
-				if (start == end) {
-					return 0.f;
-				}
-				float dist = 0.f;
-				auto p = move.terrainPenalty[(int)grid_.at(end).first];
-				dist += static_cast<int>(getTerrainPenalty(p));
-				auto d = glm::abs(end - start);
-				dist += d.x + d.y;
-				dist += friendlyUnitOnWayPenalty(end);
-				return static_cast<float>(dist);
-			};
-			auto pathLength = [&](const vu::Vector<Coordinate>& path) {
-				float total = 0.f;
-				for (int i = 1; i < path.size(); ++i) {
-					total += 1.f;
-					total += getTerrainPenalty(
-					    move.terrainPenalty[int(grid_.at(path.at(i)).first)]);
-					total += friendlyUnitOnWayPenalty(path.at(i));
-				}
-				return total;
-			};
-			auto collectConnections = [this](vu::Vector<Coordinate>& conn,
-			                                 const Coordinate& curr) {
-				static const vu::Vector<Coordinate> shifts = {
-				    {0, 1}, {0, -1}, {1, 0}, {-1, 0}};
-				for (vu::Vec2i shift : shifts) {
-					auto testCoordinate = curr + shift;
-					if (!this->grid_.inBounds(testCoordinate)) {
-						continue;
-					}
-					conn.push_back(testCoordinate);
-				}
-			};
 			Coordinate start = startCoordinate;
 			Coordinate goal = start;
 			{
@@ -196,7 +248,7 @@ private:
 						continue;
 					}
 					Coordinate coord = unitCoordinates_.at(units_.at(i).get());
-					float d = distance(start, coord);
+					float d = distance(start, coord, move, unit);
 					if (d < dist) {
 						dist = d;
 						goal = coord;
@@ -204,8 +256,25 @@ private:
 				}
 			}
 			vu::Vector<Coordinate> path;
-			vu::algo::aStar<Coordinate>(path, start, goal, collectConnections,
-			                            distance, pathLength);
+			vu::algo::aStar<Coordinate>(
+			    path, start, goal,
+			    [&](vu::Vector<Coordinate>& conn, const Coordinate& curr) {
+				    this->collectConnections(conn, curr, move, false);
+			    },
+			    [&](auto coord1, auto coord2) {
+				    return distance(coord1, coord2, move, unit);
+			    },
+			    [&](const vu::Vector<Coordinate>& path) {
+				    float total = 0.f;
+				    for (int i = 1; i < path.size(); ++i) {
+					    total += 1.f;
+					    total += getTerrainPenalty(move.terrainPenalty[int(
+					        grid_.at(path.at(i)).first)]);
+					    total +=
+					        this->friendlyUnitOnWayPenalty(path.at(i), unit);
+				    }
+				    return total;
+			    });
 			if (path.size() > 1) {
 				newCoordinate = path.at(1);
 			}
@@ -251,16 +320,14 @@ private:
 		return extraDelay;
 	}
 
-	int processAttack(Piece* unit, const Attack& attack) {
-		auto attackerCoordinate = unitCoordinates_.at(unit);
-		auto attackerTeam = unitTeam_.at(unit);
-
-		// Collect potential targets
-		struct t {
-			Piece* unit;
-			int distance;
-		};
-		vu::Vector<t> potentialTargets = {};
+	struct target {
+		Piece* unit;
+		int distance;
+	};
+	vu::Vector<target> getPotentialTargets(Coordinate attackerCoordinate,
+	                                       int attackerTeam,
+	                                       int range) {
+		vu::Vector<target> potentialTargets = {};
 		for (auto& pair : unitTeam_) {
 			if (pair.second == attackerTeam) {
 				continue;
@@ -269,13 +336,22 @@ private:
 
 			auto d = glm::abs(unitCoordinates_.at(unit) - attackerCoordinate);
 			int distance = d.x + d.y;
-			if (attack.range < distance) {
+			if (range < distance) {
 				continue;
 			}
 			potentialTargets.emplace_back(unit, distance);
 		}
+		return potentialTargets;
+	}
+
+	int processAttack(Piece* unit, const Attack& attack) {
+		auto attackerCoordinate = unitCoordinates_.at(unit);
+		auto attackerTeam = unitTeam_.at(unit);
+
+		// Collect potential targets
+		vu::Vector<target> potentialTargets =
+		    getPotentialTargets(attackerCoordinate, attackerTeam, attack.range);
 		if (potentialTargets.empty()) {
-			LOG_TRACE << "No attack targets";
 			return 0;
 		}
 		// Choose attack target
@@ -283,25 +359,25 @@ private:
 		// TODO: Randomize order of targets so that order comes from random
 		// engine if multiple valid targets
 
-		t* target = nullptr;
+		target* t = nullptr;
 		switch (attack.target) {
 		case (Target::RANDOM): {
-			target = &potentialTargets.at(0);
+			t = &potentialTargets.at(0);
 		}
 		case (Target::CLOSEST): {
-			target = std::min_element(potentialTargets.begin(),
-			                          potentialTargets.end(),
-			                          [](const t& val1, const t& val2) {
-				                          return val1.distance < val2.distance;
-			                          });
+			t = std::min_element(potentialTargets.begin(),
+			                     potentialTargets.end(),
+			                     [](const target& val1, const target& val2) {
+				                     return val1.distance < val2.distance;
+			                     });
 			break;
 		}
 		case (Target::FARTHEST): {
-			target = std::max_element(potentialTargets.begin(),
-			                          potentialTargets.end(),
-			                          [](const t& val1, const t& val2) {
-				                          return val1.distance < val2.distance;
-			                          });
+			t = std::max_element(potentialTargets.begin(),
+			                     potentialTargets.end(),
+			                     [](const target& val1, const target& val2) {
+				                     return val1.distance < val2.distance;
+			                     });
 			break;
 		}
 		default:
@@ -310,7 +386,7 @@ private:
 		}
 
 		// Attack unit
-		return attack.callback(target->unit, target->distance);
+		return attack.callback(t->unit, t->distance);
 	}
 
 	Grid grid_;
