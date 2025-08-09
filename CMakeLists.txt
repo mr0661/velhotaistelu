@@ -20,6 +20,7 @@ add_library(
 include_directories(../vu/include)
 include_directories(../vu/source/external)
 include_directories(${CMAKE_BINARY_DIR}/nans/include)
+include_directories(build-release/nans/include)
 set(NANS_CUSTOM_OP_HEADER "\"${CMAKE_CURRENT_SOURCE_DIR}/src/game/nans.h\"")
 add_subdirectory(build-release/nans)
 add_subdirectory(
