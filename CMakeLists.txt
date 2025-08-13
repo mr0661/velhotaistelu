@@ -2,6 +2,8 @@ cmake_minimum_required(VERSION 3.19)
 set(PROJECT_NAME velhotaistelu)
 project(${PROJECT_NAME})
 set(CMAKE_CXX_STANDARD 20)
+add_compile_definitions(TEST_DATA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/tests/data")
+add_compile_options(-Wno-unknown-warning-option)
 if(EXISTS
    "${CMAKE_BINARY_DIR}/conan_toolchain.cmake")
   message("Found '${CMAKE_BINARY_DIR}/conan_toolchain.cmake'")
@@ -20,7 +22,6 @@ add_library(
 include_directories(../vu/include)
 include_directories(../vu/source/external)
 include_directories(${CMAKE_BINARY_DIR}/nans/include)
-include_directories(build-release/nans/include)
 set(NANS_CUSTOM_OP_HEADER "\"${CMAKE_CURRENT_SOURCE_DIR}/src/game/nans.h\"")
 add_subdirectory(build-release/nans)
 add_subdirectory(
