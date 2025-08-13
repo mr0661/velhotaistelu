@@ -1,0 +1,112 @@
+units:
+  - name: parent
+    info: baseInfo
+    race: human
+    resources:
+      - name: units
+        amount: 1
+      - name: hp
+        amount: 2
+      - name: action
+        amount: 3
+        regen-speed: 4
+        regen-amount: 5
+      - name: stamina
+        amount: 6
+        regen-speed: 7
+        regen-amount: 8
+      - name: morale
+        amount: 9
+    attack:
+      init: 10
+      speed: 11
+      damage: 12
+      range: 13 
+      costs:
+        - type: stamina
+          amount: 14
+        - type: action
+          amount: 15
+    move:
+      init: 16
+      speed: 17
+      strategy: SEARCH
+      costs:
+        - type: stamina
+          amount: 18
+        - type: action
+          amount: 19
+  - name: Replacer
+    info: replaces values of the base
+    base: parent
+    resources:
+      - name: units
+        amount: 20
+      - name: hp
+        amount: 21
+      - name: action
+        amount: 22
+        regen-speed: 23
+        regen-amount: 24
+      - name: stamina
+        amount: 25
+        regen-speed: 26
+        regen-amount: 27
+      - name: morale
+        amount: 28
+    attack:
+      init: 29
+      speed: 30
+      damage: 31
+      range: 32 
+      costs:
+        - type: stamina
+          amount: 33
+        - type: action
+          amount: 34
+    move:
+      init: 35
+      speed: 36
+      strategy: SEARCH
+      costs:
+        - type: stamina
+          amount: 37
+        - type: action
+          amount: 38
+  - name: Adder
+    info: Adds to values of parent
+    base: parent
+    resources:
+      - name: units
+        amount: x + 19
+      - name: hp
+        amount: x + 19
+      - name: action
+        amount: x + 19
+        regen-speed: x + 19
+        regen-amount: x + 19
+      - name: stamina
+        amount: x + 19
+        regen-speed: x + 19
+        regen-amount: x + 19
+      - name: morale
+        amount: x + 19
+    attack:
+      init: x + 19
+      speed: x + 19
+      damage: x + 19
+      range: x + 19
+      costs:
+        - type: stamina
+          amount: x + 19
+        - type: action
+          amount: x + 19
+    move:
+      init: x + 19
+      speed: x + 19
+      strategy: SEARCH
+      costs:
+        - type: stamina
+          amount: x + 19
+        - type: action
+          amount: x + 19

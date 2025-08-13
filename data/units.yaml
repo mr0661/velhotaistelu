@@ -1,0 +1,75 @@
+units:
+  - name: militia
+    info: Basic military unit, not well trained
+    race: human
+    resources:
+      - name: units
+        count: 120
+      - name: hp
+        count: 100
+      - name: action
+        count: 1
+        regen-speed: 900
+        regen-amount: 1
+      - name: stamina
+        count: 1000
+        regen-speed: 1000
+        regen-amount: 10
+      - name: morale
+        count: 1000
+    actions:
+      - type: attack
+        init: 1
+        damage: 10
+        range: 1 
+        costs:
+          - type: stamina
+            amount: 100
+          - type: action
+            amount: 1
+      - type: move
+        init: 2
+        speed: 1000
+        strategy: SEARCH
+        costs:
+          - type: stamina
+            amount: 100
+          - type: action
+            amount: 1
+  - name: 2
+    info: foobar
+    race: human
+    resources:
+      - name: units
+        count: 120
+      - name: hp
+        count: 100
+      - name: action
+        count: 1
+        regen-speed: 900
+        regen-amount: 1
+      - name: stamina
+        count: 1000
+        regen-speed: 1000
+        regen-amount: 10
+      - name: morale
+        count: 1000
+    actions:
+      - type: attack
+        init: 1
+        damage: 10
+        range: 1 
+        costs:
+          - type: stamina
+            amount: 100
+          - type: action
+            amount: 1
+      - type: move
+        init: 2
+        speed: 1000
+        strategy: SEARCH
+        costs:
+          - type: stamina
+            amount: 100
+          - type: action
+            amount: 1
