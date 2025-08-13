@@ -258,9 +258,9 @@ TEST(boardTest, shouldRetreat) {
 	}
 	board->processTurn();
 	LOG_TRACE << '\n' << gridToString(board->grid());
-	EXPECT_EQ(1, board->grid().at({0,1}).second.size());
-	EXPECT_EQ(1, board->grid().at({2,1}).second.size());
-	EXPECT_EQ(1, board->grid().at({1,0}).second.size());
-	EXPECT_EQ(1, board->grid().at({1,2}).second.size());
+	EXPECT_EQ(1, board->grid().at({0, 1}).second.size());
+	EXPECT_EQ(1, board->grid().at({2, 1}).second.size());
+	EXPECT_EQ(1, board->grid().at({1, 0}).second.size());
+	EXPECT_EQ(1, board->grid().at({1, 2}).second.size());
 	EXPECT_NE(BoardStatus::ONGOING, board->status()) << "Game didn't stop";
 }
