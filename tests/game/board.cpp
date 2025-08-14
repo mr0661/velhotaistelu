@@ -70,12 +70,18 @@ public:
 	          int range = 1,
 	          Target target = Target::RANDOM)
 	    : hp(hp), damage(damage), range(range), ms(ms), target(target) {
-		actions_.emplace_back(1, 1000, this, Move{ms, defaultTerrainPenalty});
-		actions_.emplace_back(
-		    0, 1000, this,
-		    Attack{.callback = attackPattern,
-		           .range = range,
-		           .target = target});
+		actions_.emplace_back(1, 1000, this,
+		                      Move{.callback = movePattern,
+		                           .strategy = ms,
+		                           .terrainPenalty = defaultTerrainPenalty});
+		actions_.emplace_back(0, 1000, this,
+		                      Attack{.callback = attackPattern,
+		                             .range = range,
+		                             .target = target});
+	}
+
+	static int movePattern(Terrain, Terrain) {
+		return 0;
 	}
 
 	static int

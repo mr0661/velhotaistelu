@@ -18,7 +18,10 @@ VU_MAKE_ENUM(BoardStatus, FINISHED = 0, ONGOING, ERROR);
 class Piece;
 
 struct Pass {};
+
+using MoveCallback = std::function<int(Terrain /*Start*/, Terrain /*End*/)>;
 struct Move {
+	MoveCallback callback;
 	MovementStrategy strategy = MovementStrategy::STAY;
 	TerrainDifficulty terrainPenalty[int(Terrain::SIZE)] = {};
 };

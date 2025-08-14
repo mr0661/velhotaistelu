@@ -317,7 +317,8 @@ private:
 		if (extraDelay > 99) {
 			LOG_ERROR << "Unit moved to impassable terrain";
 		}
-		return extraDelay;
+		return extraDelay + move.callback(grid_.at(startCoordinate).first,
+		                                  grid_.at(newCoordinate).first);
 	}
 
 	struct target {
