@@ -389,7 +389,11 @@ private:
 		}
 
 		// Attack unit
-		return attack.callback(t->unit, t->distance);
+		return attack.callback(
+		    {.piece = unit, .terrain = grid_.at(attackerCoordinate).first},
+		    t->distance,
+		    {.piece = t->unit,
+		     .terrain = grid_.at(unitCoordinates_[t->unit]).first});
 	}
 
 	Grid grid_;

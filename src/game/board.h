@@ -24,7 +24,12 @@ struct Move {
 };
 
 using AttackDistance = int;
-using AttackCallback = std::function<int(Piece*, AttackDistance)>;
+struct PieceInfo {
+	Piece* piece;
+	Terrain terrain;
+};
+using AttackCallback = std::function<int(
+    PieceInfo /*Attacker*/, AttackDistance, PieceInfo /*Target*/)>;
 struct Attack {
 	AttackCallback callback;
 	int range = 1;

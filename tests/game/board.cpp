@@ -73,13 +73,16 @@ public:
 		actions_.emplace_back(1, 1000, this, Move{ms, defaultTerrainPenalty});
 		actions_.emplace_back(
 		    0, 1000, this,
-		    Attack{.callback =
-		               [this](Piece* target, AttackDistance) {
-			               static_cast<TestPiece*>(target)->hp -= this->damage;
-			               return 0;
-		               },
+		    Attack{.callback = attackPattern,
 		           .range = range,
 		           .target = target});
+	}
+
+	static int
+	attackPattern(PieceInfo attacker, AttackDistance, PieceInfo target) {
+		static_cast<TestPiece*>(target.piece)->hp -=
+		    static_cast<TestPiece*>(attacker.piece)->damage;
+		return 0;
 	}
 
 	ptr<Piece> copy() const override {
