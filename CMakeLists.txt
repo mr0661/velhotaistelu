@@ -3,6 +3,7 @@ set(PROJECT_NAME velhotaistelu)
 project(${PROJECT_NAME})
 set(CMAKE_CXX_STANDARD 20)
 add_compile_definitions(TEST_DATA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/tests/data")
+add_compile_definitions(DATA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data")
 add_compile_options(-Wno-unknown-warning-option)
 if(EXISTS
    "${CMAKE_BINARY_DIR}/conan_toolchain.cmake")

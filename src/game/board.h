@@ -60,6 +60,8 @@ public:
 
 	/** Show if unit is alive or dead (dead cannot take actions) */
 	virtual bool alive() const = 0;
+
+	int team = 0;
 };
 
 class Board {

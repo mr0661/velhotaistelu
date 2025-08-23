@@ -6,8 +6,12 @@
 #include <vu/datatypes/EnumStringMapping.h>
 
 VU_MAKE_ENUM(Race, UNDEFINED, HUMAN);
-VU_MAKE_ENUM(ResourceType, HP, UNITS, ACTION, STAMINA, MORALE, SIZE);
+VU_MAKE_ENUM(ResourceType, HP, UNITS, ACTION, STAMINA, MORALE, ARMOR, SIZE);
+VU_MAKE_ENUM(
+    SkillType, ATTACK_RANGED, ATTACK_MELEE, DEFENCE_RANGED, DEFENCE_MELEE, SIZE)
 
+using Cost = int;
+using Lvl = int;
 struct UnitResource {
 	int amount = 0;
 	int regenSpeed = 0;
@@ -19,14 +23,14 @@ struct UnitAttack {
 	int speed = 0;
 	int damage = 0;
 	int range = 0;
-	vu::Array<int, ResourceType::SIZE> costs = {};
+	vu::Array<Cost, ResourceType::SIZE> costs = {};
 };
 
 struct UnitMove {
 	int init = 0;
 	int speed = 0;
 	MovementStrategy strategy = MovementStrategy::STAY;
-	vu::Array<int, ResourceType::SIZE> costs = {};
+	vu::Array<Cost, ResourceType::SIZE> costs = {};
 };
 
 struct UnitInfo {
@@ -34,6 +38,7 @@ struct UnitInfo {
 	std::string info{};
 	Race race{};
 	vu::Array<UnitResource, ResourceType::SIZE> resources = {};
+	vu::Array<Lvl, SkillType::SIZE> skills = {};
 	UnitAttack attack{};
 	UnitMove move{};
 };

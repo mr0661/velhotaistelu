@@ -51,6 +51,7 @@ public:
 		assert(setupLocation.x < setupArea_.x);
 		assert(setupLocation.y < setupArea_.y);
 		Piece* unit = newPiece.get();
+		unit->team = team;
 		units_.push_back(std::move(newPiece));
 		for (Action* action : unit->actions()) {
 			actions_.insert({uint64_t(action->initiative), action});
@@ -65,6 +66,9 @@ public:
 	}
 
 	BoardStatus processTurn() override {
+		if (actions_.empty()) {
+			return BoardStatus::ERROR;
+		}
 		auto currentActionIter = actions_.begin();
 		Action* currentAction = currentActionIter->second;
 		auto nextTime = currentActionIter->first + currentAction->delay;
@@ -99,6 +103,11 @@ public:
 			}
 		}
 		if (teamPlayerCount[0] * teamPlayerCount[1] > 0) {
+			if (actions_.empty()) {
+				// No alive players, but no actions to do:
+				// game will never finish
+				return BoardStatus::ERROR;
+			}
 			return BoardStatus::ONGOING;
 		}
 		else {
@@ -183,7 +192,6 @@ private:
 
 		switch (strategy) {
 		case (MovementStrategy::FORWARD): {
-			LOG_TRACE << teamDirection_[unitTeam_[unit]];
 			newCoordinate += teamDirection_[unitTeam_[unit]];
 			break;
 		}

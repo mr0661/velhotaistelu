@@ -1,75 +1,90 @@
 units:
-  - name: militia
-    info: Basic military unit, not well trained
+  - name: human
+    info: "Peasant with no particular skills"
     race: human
     resources:
       - name: units
-        count: 120
+        amount: 100
       - name: hp
-        count: 100
+        amount: 100
       - name: action
-        count: 1
-        regen-speed: 900
+        amount: 1
+        regen-speed: 1000
         regen-amount: 1
       - name: stamina
-        count: 1000
+        amount: 100
         regen-speed: 1000
         regen-amount: 10
       - name: morale
-        count: 1000
-    actions:
-      - type: attack
-        init: 1
-        damage: 10
-        range: 1 
-        costs:
-          - type: stamina
-            amount: 100
-          - type: action
-            amount: 1
-      - type: move
-        init: 2
-        speed: 1000
-        strategy: SEARCH
-        costs:
-          - type: stamina
-            amount: 100
-          - type: action
-            amount: 1
-  - name: 2
-    info: foobar
+        amount: 100
+        regen-speed: 1000
+        regen-amount: 1
+    attack:
+      init: 1
+      speed: 1000
+      damage: 1
+      range: 1
+      costs:
+        - type: stamina
+          amount: 20
+        - type: action
+          amount: 1
+    move:
+      init: 2
+      speed: 1000
+      strategy: SEARCH
+      costs:
+        - type: stamina
+          amount: 20
+        - type: action
+          amount: 1
+  - name: sword-human
+    base: human
+    info: "human armed with a sword"
     race: human
     resources:
-      - name: units
-        count: 120
-      - name: hp
-        count: 100
       - name: action
-        count: 1
-        regen-speed: 900
-        regen-amount: 1
-      - name: stamina
-        count: 1000
+        amount: 2
         regen-speed: 1000
-        regen-amount: 10
+        regen-amount: 1
       - name: morale
-        count: 1000
-    actions:
-      - type: attack
-        init: 1
-        damage: 10
-        range: 1 
-        costs:
-          - type: stamina
-            amount: 100
-          - type: action
-            amount: 1
-      - type: move
-        init: 2
-        speed: 1000
-        strategy: SEARCH
-        costs:
-          - type: stamina
-            amount: 100
-          - type: action
-            amount: 1
+        regen-amount: x*5
+    attack:
+      init: 1
+      speed: 990
+      damage: x*2 + 2
+      costs:
+        - type: stamina
+          amount: 40
+  - name: axe-human
+    base: human
+    info: "human armed with an axe"
+    race: human
+    resources:
+      - name: action
+        amount: 2
+        regen-speed: 1000
+        regen-amount: 1
+      - name: morale
+        regen-amount: x*5
+    attack:
+      init: 1
+      speed: 2000
+      damage: x*5 + 5
+      costs:
+        - type: stamina
+          amount: 100
+  - name: bow-human
+    base: human
+    info: "human armed with a bow"
+    race: human
+    move:
+      strategy: KEEP_DISTANCE
+    attack:
+      init: 1
+      speed: 1000
+      range: 4
+      damage: 5
+      costs:
+        - type: stamina
+          amount: 100
