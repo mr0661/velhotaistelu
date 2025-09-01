@@ -17,9 +17,9 @@ format:
 	@find -name "CMakeLists.txt" | xargs cmake-format -i
 
 CONAN_CMD = conan install . --output-folder ${build_dir} -s build_type=${build_type}
-CMAKE_CMD = cmake -S . -B ${build_dir}/ -DCMAKE_BUILD_TYPE=${build_type} -DCMAKE_EXPORT_COMPILE_COMMANDS=1 -DCMAKE_TOOLCHAIN_FILE=${build_dir}/conan_toolchain.cmake
+CMAKE_CMD = cmake -S . -B ${build_dir}/ -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache -DCMAKE_BUILD_TYPE=${build_type} -DCMAKE_EXPORT_COMPILE_COMMANDS=1 -DCMAKE_TOOLCHAIN_FILE=${build_dir}/conan_toolchain.cmake
 GET_NANS = python ../nonancientscriptsketch/generate_nans.py nans -o ${build_dir}/nans
-COMPILE_CMD = MAKEFLAGS=--no-print-directory cmake --build ${build_dir}
+COMPILE_CMD = MAKEFLAGS=--no-print-directory cmake --build ${build_dir} -j 16
 PREP_LS_CMD = cp ${build_dir}/compile_commands.json .
 init_dry:
 	@echo "${CONAN_CMD} && ${CMAKE_CMD}"
