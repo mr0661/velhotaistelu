@@ -3,6 +3,7 @@
 #include "vu/datatypes/Grid.h"
 
 #include <functional>
+#include <limits>
 #include <vu/datatypes/Array.h>
 #include <vu/datatypes/Vector.h>
 #include <vu/game/util/RandomEngine.h>
@@ -20,7 +21,7 @@ struct Piece {
 
 struct FindCriteria {
 	Coordinate searchStart;
-	Distance maxDistance;
+	Distance maxDistance = std::numeric_limits<Distance>::max();
 	std::function<bool(Piece /*candidate*/, Distance)> valid;
 	std::function<bool(Piece, Distance, Piece, Distance)> lt;
 	const TerrainPenalty* terrainPenalty = &defaultTerrainPenalty;
