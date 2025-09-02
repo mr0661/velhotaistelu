@@ -1,5 +1,6 @@
 #include "board.h"
 
+#include "vu/game/util/RandomEngine.h"
 #include "vu/log/Logger.h"
 
 #include <algorithm>
@@ -29,13 +30,14 @@ constexpr int getTerrainPenalty(TerrainDifficulty difficulty) {
 
 class BoardImpl : public Board {
 public:
-	BoardImpl(Size size,
+	BoardImpl(vug::RandomEngine& re,
+	          Size size,
 	          Size setupArea,
 	          Coordinate team1Setup,
 	          Coordinate team2Setup,
 	          Coordinate team1Direction,
 	          Coordinate team2Direction)
-	    : grid_(size), size_(size), setupArea_(setupArea),
+	    : re_(re), grid_(size), size_(size), setupArea_(setupArea),
 	      teamSetup_(team1Setup, team2Setup),
 	      teamDirection_(team1Direction, team2Direction) {
 		for (int y = 0; y < grid_.height(); ++y) {
@@ -54,7 +56,9 @@ public:
 		unit->team = team;
 		units_.push_back(std::move(newPiece));
 		for (Action* action : unit->actions()) {
-			actions_.insert({uint64_t(action->initiative), action});
+			uint64_t initiative =
+			    uint64_t(re_.randomInt(0, action->initiative + 40));
+			actions_.insert({initiative, action});
 		}
 		unitTeam_[unit] = team;
 		Coordinate dirY = teamDirection_[team];
@@ -114,9 +118,29 @@ public:
 			return BoardStatus::FINISHED;
 		}
 	}
-
 	const Grid& grid() const override {
 		return grid_;
+	}
+
+	int winner() const override {
+		int teamPlayerCount[2] = {0, 0};
+		for (const auto& pair : unitTeam_) {
+			if (pair.first->alive()) {
+				++teamPlayerCount[pair.second];
+			}
+		}
+		if (teamPlayerCount[0] > 0 && teamPlayerCount[1] > 0) {
+			return -1;
+		}
+		else if (teamPlayerCount[0] > 0) {
+			return 0;
+		}
+		else if (teamPlayerCount[1] > 0) {
+			return 1;
+		}
+		else {
+			return -1;
+		}
 	}
 
 	void setTerrain(const std::string& terrainMap,
@@ -408,6 +432,7 @@ private:
 	Grid grid_;
 	Size size_;
 	Size setupArea_;
+	vug::RandomEngine& re_;
 	Coordinate teamSetup_[2];
 	Coordinate teamDirection_[2];
 	vu::Vector<ptr<Piece>> units_;
@@ -417,12 +442,13 @@ private:
 };
 } // namespace
 
-ptr<Board> make_board(Board::Size size,
+ptr<Board> make_board(vug::RandomEngine& re,
+                      Board::Size size,
                       Board::Size setupArea,
                       Board::Coordinate team1Setup,
                       Board::Coordinate team2Setup,
                       Board::Coordinate team1Direction,
                       Board::Coordinate team2Direction) {
-	return ptr<Board>(new BoardImpl(size, setupArea, team1Setup, team2Setup,
+	return ptr<Board>(new BoardImpl(re, size, setupArea, team1Setup, team2Setup,
 	                                team1Direction, team2Direction));
 }

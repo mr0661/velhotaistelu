@@ -7,6 +7,7 @@
 #include <vu/datatypes/Grid.h>
 #include <vu/datatypes/Vec.h>
 #include <vu/datatypes/Vector.h>
+#include <vu/game/util/RandomEngine.h>
 
 VU_MAKE_ENUM(MovementStrategy, STAY, FORWARD, RANDOM, SEARCH, KEEP_DISTANCE);
 VU_MAKE_ENUM(Target, RANDOM, CLOSEST, FARTHEST);
@@ -83,6 +84,9 @@ public:
 	/** Current status of the game */
 	virtual BoardStatus status() = 0;
 
+	/** Current status of the game */
+	virtual int winner() const = 0;
+
 	/** Game grid */
 	virtual const Grid& grid() const = 0;
 
@@ -91,7 +95,8 @@ public:
 };
 
 /** Make standard board */
-ptr<Board> make_board(Board::Size size,
+ptr<Board> make_board(vug::RandomEngine& re,
+                      Board::Size size,
                       Board::Size setupArea,
                       Board::Coordinate team1Setup,
                       Board::Coordinate team2Setup,

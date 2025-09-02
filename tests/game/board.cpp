@@ -1,12 +1,14 @@
 #include "../../src/game/board.h"
 
+#include "vu/game/util/RandomEngine.h"
+
 #include <gtest/gtest.h>
 #include <type_traits>
 #include <variant>
 #include <vu/log/Logger.h>
 
 namespace {
-
+vug::RandomEngine re(0, 0);
 // Assertions
 template <ActionType AT>
 using Var = std::variant_alternative_t<int(AT), ActionTypeVariant>;
@@ -121,8 +123,8 @@ TEST(boardTest, shouldInitBoardAndFight) {
 	Board::Coordinate team2Start = {3, 0};
 	Board::Coordinate team1Direction = {1, 0};
 	Board::Coordinate team2Direction = {-1, 0};
-	auto board = make_board(boardSize, startingAreaSize, team1Start, team2Start,
-	                        team1Direction, team2Direction);
+	auto board = make_board(re, boardSize, startingAreaSize, team1Start,
+	                        team2Start, team1Direction, team2Direction);
 	board->addPiece(BrittleForwardPiece.copy(), {0, 0}, 0);
 	board->addPiece(BrittleForwardPiece.copy(), {0, 0}, 1);
 
@@ -141,7 +143,7 @@ TEST(boardTest, shouldInitBoardAndFightBigLine) {
 	Board::Coordinate team2Start = {6, 6};
 	Board::Coordinate team1Direction = {0, 1};
 	Board::Coordinate team2Direction = {0, -1};
-	auto board = make_board(boardSize, {}, team1Start, team2Start,
+	auto board = make_board(re, boardSize, {}, team1Start, team2Start,
 	                        team1Direction, team2Direction);
 	for (int i = 0; i < 6; ++i) {
 		board->addPiece(ForwardPiece.copy(), {i, 0}, 0);
@@ -163,7 +165,7 @@ TEST(boardTest, shouldFindImmobileUnit) {
 	Board::Coordinate team2Start = {7, 7};
 	Board::Coordinate team1Direction = {0, 1};
 	Board::Coordinate team2Direction = {0, -1};
-	auto board = make_board(boardSize, {}, team1Start, team2Start,
+	auto board = make_board(re, boardSize, {}, team1Start, team2Start,
 	                        team1Direction, team2Direction);
 	board->setTerrain(".M......"
 	                  ".M.MMMM."
@@ -202,7 +204,7 @@ TEST(boardTest, shouldBypassUnit) {
 	Board::Coordinate team2Start = {2, 2};
 	Board::Coordinate team1Direction = {0, 1};
 	Board::Coordinate team2Direction = {0, -1};
-	auto board = make_board(boardSize, {}, team1Start, team2Start,
+	auto board = make_board(re, boardSize, {}, team1Start, team2Start,
 	                        team1Direction, team2Direction);
 	board->setTerrain("..."
 	                  "..."
@@ -228,7 +230,7 @@ TEST(boardTest, shouldShootOverObstacles) {
 	Board::Coordinate team2Start = {2, 2};
 	Board::Coordinate team1Direction = {0, 1};
 	Board::Coordinate team2Direction = {0, -1};
-	auto board = make_board(boardSize, {}, team1Start, team2Start,
+	auto board = make_board(re, boardSize, {}, team1Start, team2Start,
 	                        team1Direction, team2Direction);
 	board->setTerrain("..."
 	                  "MMM"
@@ -251,7 +253,7 @@ TEST(boardTest, shouldRetreat) {
 	Board::Coordinate team2Start = {2, 2};
 	Board::Coordinate team1Direction = {0, 1};
 	Board::Coordinate team2Direction = {0, -1};
-	auto board = make_board(boardSize, {}, team1Start, team2Start,
+	auto board = make_board(re, boardSize, {}, team1Start, team2Start,
 	                        team1Direction, team2Direction);
 	board->setTerrain("..."
 	                  "..."

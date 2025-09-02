@@ -1,5 +1,6 @@
 #include "../../src/game/unit.h"
 #include "vu/datatypes/Vector.h"
+#include "vu/game/util/RandomEngine.h"
 #include "vu/log/Logger.h"
 
 #include <gtest/gtest.h>
@@ -32,11 +33,12 @@ std::string gridToString(const Board::Grid& grid) {
 				}
 				else {
 					color = unit->team ? 32 : 34;
-					int hp = 10 *
-					         unit->stats().resources[ResourceType::HP].amount /
-					         unit->persistentStats()
-					             .resources[ResourceType::HP]
-					             .amount - 1;
+					int hp =
+					    10 * unit->stats().resources[ResourceType::HP].amount /
+					        unit->persistentStats()
+					            .resources[ResourceType::HP]
+					            .amount -
+					    1;
 					visual = '0' + hp;
 					break;
 				}
@@ -53,71 +55,76 @@ std::string gridToString(const Board::Grid& grid) {
 // Define armies
 struct Army {
 	std::string description;
-	// Fill arena in order, nullptr is allowed for empty spot
 	vu::Vector<std::string> units;
 };
+
 const std::string nothing = "";            // empty spot
 const std::string peasant = "human";       // Human of no considerable talent
 const std::string meleeSw = "sword-human"; // Human armed with a sword
 const std::string meleeAx = "axe-human";   // Human armed with an axe
 const std::string rangedB = "bow-human";   // Human armed with a bow
-const vu::Vector<Army> armies = {
+const Army peasants =
     Army{.description = "Peasants",
          .units = {peasant, peasant, peasant, peasant, peasant, //
-                   peasant, peasant, peasant, peasant, peasant}},
+                   peasant, peasant, peasant, peasant, peasant}};
+const Army competent =
     Army{.description = "Competent",
          .units = {rangedB, rangedB, rangedB, rangedB, rangedB, //
-                   meleeSw, meleeSw, meleeSw, meleeSw, meleeSw}},
+                   meleeSw, meleeSw, meleeSw, meleeSw, meleeSw}};
+const Army horde =
     Army{.description = "Horde",
          .units = {meleeSw, meleeSw, meleeAx, meleeSw, peasant, //
                    meleeSw, meleeAx, meleeSw, meleeAx, peasant, //
-                   peasant, peasant, peasant, meleeSw, peasant}},
-};
+                   peasant, peasant, peasant, meleeSw, peasant}};
+const Army archers =
+    Army{.description = "Archers",
+         .units = {rangedB, rangedB, rangedB, rangedB, rangedB, //
+                   rangedB, rangedB, rangedB, rangedB, rangedB}};
 
-enum ArmyId : int { NONE = 0, ARMY1 = 1, ARMY2 = 2, EITHER = 3 };
+enum ArmyId : int { NONE = -1, ARMY1 = 0, ARMY2 = 1, EITHER = 2 };
 struct Result {
 	std::string description;
-	int army1;
-	int army2;
-	int winner;
+	Army army1;
+	Army army2;
+	ArmyId winner;
 	int minTurns;
 	int maxTurns;
 	friend void PrintTo(const Result& res, std::ostream* os) {
-		std::string a1 = "NaN";
-		if (res.army1 < armies.size()) {
-			a1 = armies.at(res.army1).description;
-		}
-		std::string a2 = "NaN";
-		if (res.army2 < armies.size()) {
-			a2 = armies.at(res.army2).description;
-		}
+		std::string a1 = res.army1.description;
+		std::string a2 = res.army2.description;
 		*os << "(" << a1 << " vs " << a2 << ")";
 	}
 };
 
 const vu::Vector<Result> results = {
     Result{.description = "Peasants fight each other",
-           .army1 = 0,
-           .army2 = 0,
-           .winner = ARMY1 | ARMY2,
+           .army1 = peasants,
+           .army2 = peasants,
+           .winner = EITHER,
            .minTurns = 122222,
            .maxTurns = 122222},
     Result{.description = "Peasants fight professional army",
-           .army1 = 0,
-           .army2 = 1,
+           .army1 = peasants,
+           .army2 = competent,
            .winner = ARMY2,
            .minTurns = 122222,
            .maxTurns = 122222},
     Result{.description = "Peasants fight horde",
-           .army1 = 0,
-           .army2 = 2,
+           .army1 = peasants,
+           .army2 = horde,
            .winner = ARMY2,
            .minTurns = 122222,
            .maxTurns = 122222},
     Result{.description = "Professional army faces horde",
-           .army1 = 1,
-           .army2 = 2,
+           .army1 = competent,
+           .army2 = horde,
            .winner = ARMY1,
+           .minTurns = 122222,
+           .maxTurns = 122222},
+    Result{.description = "Archers faces horde",
+           .army1 = archers,
+           .army2 = horde,
+           .winner = ARMY2,
            .minTurns = 122222,
            .maxTurns = 122222},
 };
@@ -126,6 +133,7 @@ class UseCaseFightFixture : public testing::TestWithParam<Result> {
 public:
 	const Result& res = GetParam();
 	ptr<Board> board;
+	vug::RandomEngine re{0, 0};
 
 public:
 	UseCaseFightFixture() {
@@ -141,8 +149,8 @@ public:
 			units[info.first] = make_ptr<Unit>(info.second);
 		}
 
-		auto maxUnits = std::max(armies[res.army1].units.size(),
-		                         armies[res.army2].units.size());
+		auto maxUnits =
+		    std::max(res.army1.units.size(), res.army2.units.size());
 		const int setupAreaWidth = 5;
 		const int setupAreaDepth = maxUnits / setupAreaWidth;
 		const int middlePadding = 5;
@@ -160,7 +168,7 @@ public:
 		Board::Coordinate team1Direction = {0, 1};
 		Board::Coordinate team2Direction = {0, -1};
 
-		board = make_board(size, setupArea, team1Setup, team2Setup,
+		board = make_board(re, size, setupArea, team1Setup, team2Setup,
 		                   team1Direction, team2Direction);
 		auto insertUnits = [&](const Army& army, int team) {
 			int idx = 0;
@@ -177,8 +185,8 @@ public:
 			}
 		};
 
-		insertUnits(armies[res.army1], 0);
-		insertUnits(armies[res.army2], 1);
+		insertUnits(res.army1, 0);
+		insertUnits(res.army2, 1);
 	}
 };
 
@@ -197,6 +205,9 @@ TEST_P(UseCaseFightFixture, shouldFightTheBattle) {
 	}
 	LOG_INFO << gridToString(board->grid());
 	EXPECT_LE(turn, res.minTurns);
+	if (res.winner != EITHER) {
+		EXPECT_EQ(res.winner, board->winner());
+	}
 }
 INSTANTIATE_TEST_SUITE_P(
     FF,
