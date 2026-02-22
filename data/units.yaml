@@ -1,90 +1,50 @@
 units:
-  - name: human
+  - name: Peasant
     info: "Peasant with no particular skills"
     race: human
-    resources:
+    abilities:
+      - name: speed
+        amount: 0
       - name: units
         amount: 100
       - name: hp
         amount: 100
-      - name: action
-        amount: 1
-        regen-speed: 1000
-        regen-amount: 1
       - name: stamina
         amount: 100
-        regen-speed: 1000
         regen-amount: 10
       - name: morale
         amount: 100
-        regen-speed: 1000
         regen-amount: 1
-    attack:
-      init: 1
-      speed: 1000
-      damage: 1
-      range: 1
-      costs:
-        - type: stamina
-          amount: 20
-        - type: action
-          amount: 1
+      - name: attack
+        amount: 0
+      - name: defend
+        amount: 0
+      - name: armor
+        amount: 0
     move:
-      init: 2
-      speed: 1000
-      strategy: SEARCH
-      costs:
-        - type: stamina
-          amount: 20
-        - type: action
-          amount: 1
-  - name: sword-human
-    base: human
-    info: "human armed with a sword"
-    race: human
-    resources:
-      - name: action
-        amount: 2
-        regen-speed: 1000
-        regen-amount: 1
-      - name: morale
-        regen-amount: x*5
-    attack:
-      init: 1
-      speed: 990
-      damage: x*2 + 2
-      costs:
-        - type: stamina
-          amount: 40
-  - name: axe-human
-    base: human
-    info: "human armed with an axe"
-    race: human
-    resources:
-      - name: action
-        amount: 2
-        regen-speed: 1000
-        regen-amount: 1
-      - name: morale
-        regen-amount: x*5
-    attack:
-      init: 1
-      speed: 2000
-      damage: x*5 + 5
-      costs:
-        - type: stamina
-          amount: 100
-  - name: bow-human
-    base: human
-    info: "human armed with a bow"
-    race: human
-    move:
-      strategy: KEEP_DISTANCE
-    attack:
-      init: 1
-      speed: 1200
-      range: 4
-      damage: 3
-      costs:
-        - type: stamina
-          amount: 100
+      - strategy: MOVE_TOWARDS
+        follow-up-attack: false
+        resources:
+          - type: stamina
+            cost: 10
+          - type: morale
+            requirement: 10
+      - strategy: ESCAPE
+        resources:
+          - type: stamina
+            cost: 5
+    attacks:
+      - damage: 2
+        range-min: 1
+        range-max: 1
+        attackers-max: 24
+        resources:
+          - type: stamina
+            cost: 10
+            requirement: 20
+      - damage: 1
+        min-range: 1
+        max-range: 1
+        resources:
+          - type: morale
+            requirement: 10

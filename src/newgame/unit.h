@@ -8,7 +8,7 @@ class Scene;
 
 class Unit {
 public:
-	using Info = int;
+	using Info = UnitInfo;
 	Unit(const Info& info, Piece piece, Scene& scene);
 
 	// Progress unit state to the given time:
@@ -28,20 +28,4 @@ private:
 	Info info_;
 	Piece myPiece_;
 	Scene& scene_;
-};
-
-class Scene {
-public:
-	void addUnit(const Unit::Info& info, Coordinate location, Team team);
-	void setTerrain(const std::string& ter, const Board::TerrainMappings& map);
-
-	vu::Vector<Unit>& units();
-	Board& board();
-
-	// Progress all units by given time
-	void progress(Time newTime);
-
-private:
-	Board board_;
-	vu::Vector<Unit> units_;
 };

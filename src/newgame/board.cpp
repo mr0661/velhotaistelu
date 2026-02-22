@@ -96,7 +96,8 @@ vu::Vector<Id> BoardImpl::findPieces(FindCriteria cr) const {
 	for (const Piece& piece : allPieces_) {
 		vu::Vector<Coordinate> route;
 		bool pathFound =
-		    aStar(route, cr.searchStart, piece.location, *cr.terrainPenalty, *cr.teamPenalty, cr.maxDistance);
+		    aStar(route, cr.searchStart, piece.location, *cr.terrainPenalty,
+		          *cr.teamPenalty, cr.maxDistance);
 		if (!pathFound) {
 			continue;
 		}

@@ -1,1 +1,4 @@
-target_sources(${NAME} PRIVATE board.cpp)
+target_sources(
+  ${NAME}
+  PRIVATE board.cpp
+          unitinfo.cpp)
